@@ -1,0 +1,49 @@
+import { readFile } from "node:fs/promises";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const errors = [];
+const check = (condition, message) => { if (!condition) errors.push(message); };
+
+check(/<html\s+lang="pt-BR"/i.test(html), "HTML language must be pt-BR.");
+check(/<meta\s+name="description"/i.test(html), "SEO description is missing.");
+check(/<main\s+id="main-content"/i.test(html), "Main landmark is missing.");
+check(/<a\s+class="skip"\s+href="#main-content"/i.test(html), "Skip link is missing.");
+check(/<canvas\s+id="rain"[^>]*aria-hidden="true"/i.test(html), "Decorative canvas must be hidden from assistive technology.");
+check(/prefers-reduced-motion\s*:\s*reduce/i.test(html), "Reduced-motion CSS is missing.");
+check(/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/.test(html), "Reduced-motion JS handling is missing.");
+check(/<nav\s+id="nav-menu"[^>]*aria-label="Navegação principal"/i.test(html), "Main navigation needs an accessible name.");
+check(/aria-expanded="false"/.test(html) && /aria-controls="nav-menu"/.test(html), "Mobile menu state/control semantics are missing.");
+check(/id="copy-again"[^>]*hidden/.test(html), "Copy-again button is missing.");
+check(/navigator\.clipboard/.test(html) && /execCommand\('copy'\)/.test(html), "Clipboard fallback is missing.");
+check(/maxlength="1200"/i.test(html), "Contact message length limit is missing.");
+check(/não armazena dados/i.test(html), "Contact form privacy disclosure is missing.");
+check(/CONCEITOS ILUSTRATIVOS[^<]*/i.test(html), "Portfolio concept disclosure is missing.");
+check((html.match(/class="project-card"/g) ?? []).length === 3, "Expected three concept cards.");
+check(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i.test(html), "Structured SEO data is missing.");
+
+const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+const ids = new Map();
+for (const tag of markup.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)) {
+  const attr = tag[2].match(/\bid\s*=\s*["']([^"']+)["']/i);
+  if (attr) {
+    const id = attr[1];
+    if (ids.has(id)) errors.push("Duplicate id: " + id);
+    ids.set(id, true);
+  }
+}
+for (const anchor of markup.matchAll(/<a\b[^>]*href=["']#([^"']+)["'][^>]*>/gi)) {
+  if (!ids.has(anchor[1])) errors.push("Broken in-page link: #" + anchor[1]);
+}
+
+const jsonld = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+if (jsonld) {
+  try { JSON.parse(jsonld[1]); }
+  catch { errors.push("Structured JSON-LD must parse as JSON."); }
+}
+
+if (errors.length) {
+  console.error("Site quality check failed:\n- " + errors.join("\n- "));
+  process.exitCode = 1;
+} else {
+  console.log("Site quality checks passed.");
+}
