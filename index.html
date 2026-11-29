@@ -13,23 +13,26 @@
   const canvas=document.getElementById('rain'),ctx=canvas?.getContext('2d');
   if(!canvas||!ctx)return;
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),size=13,glyphs='01ABCDEF∑⌬⌁⚡';
-  let width=0,height=0,columns=0,drops=[],last=0,raf=0;
+  let width=0,height=0,columns=0,drops=[],last=0,raf=0,running=false;
   function resize(){width=canvas.width=innerWidth;height=canvas.height=innerHeight;columns=Math.floor(width/size);drops=Array(columns).fill(1);ctx.clearRect(0,0,width,height)}
   function draw(time){
+    if(!running||document.hidden||motion.matches)return;
     raf=requestAnimationFrame(draw);
-    if(motion.matches){ctx.clearRect(0,0,width,height);return}
     if(time-last<42)return;last=time;
     const edge=Math.min(3,Math.max(1,Math.floor(columns/2)));
     ctx.fillStyle='rgba(8,11,12,.12)';ctx.fillRect(0,0,edge*size,height);ctx.fillRect(width-edge*size,0,edge*size,height);
     ctx.font=size+'px DM Mono,monospace';
     for(let i=0;i<columns;i++){if(i>=edge&&i<columns-edge)continue;ctx.fillStyle=Math.random()>.94?'#c98148':'#69f0ae';ctx.globalAlpha=.3+Math.random()*.5;ctx.fillText(glyphs[Math.floor(Math.random()*glyphs.length)],i*size,drops[i]*size);ctx.globalAlpha=1;if(drops[i]*size>height&&Math.random()>.975)drops[i]=0;drops[i]++}
   }
-  resize();addEventListener('resize',resize,{passive:true});if(!motion.matches)raf=requestAnimationFrame(draw);
-  motion.addEventListener('change',()=>{cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height);if(!motion.matches)raf=requestAnimationFrame(draw)});
+  function start(){if(running||motion.matches||document.hidden)return;running=true;raf=requestAnimationFrame(draw)}
+  function stop(){running=false;cancelAnimationFrame(raf);raf=0}
+  resize();addEventListener('resize',resize,{passive:true});start();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
+  motion.addEventListener('change',()=>{ctx.clearRect(0,0,width,height);if(motion.matches)stop();else start()});
   const menu=document.querySelector('.menu'),nav=document.getElementById('nav-menu');
   function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Abrir menu')}
   menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')});
-  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))closeMenu()});
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus()}});
   document.getElementById('year').textContent=new Date().getFullYear();
   const copyAgain=document.getElementById('copy-again');
   copyAgain.addEventListener('click',async()=>{
