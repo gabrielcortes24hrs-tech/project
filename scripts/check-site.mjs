@@ -11,6 +11,8 @@ check(/<a\s+class="skip"\s+href="#main-content"/i.test(html), "Skip link is miss
 check(/<canvas\s+id="rain"[^>]*aria-hidden="true"/i.test(html), "Decorative canvas must be hidden from assistive technology.");
 check(/prefers-reduced-motion\s*:\s*reduce/i.test(html), "Reduced-motion CSS is missing.");
 check(/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/.test(html), "Reduced-motion JS handling is missing.");
+check(/visibilitychange/.test(html) && /document\.hidden/.test(html), "Decorative animation must pause when the page is hidden.");
+check(/menu\.focus\(\)/.test(html), "Escape should return keyboard focus to the mobile menu trigger.");
 check(/<nav\s+id="nav-menu"[^>]*aria-label="Navegação principal"/i.test(html), "Main navigation needs an accessible name.");
 check(/aria-expanded="false"/.test(html) && /aria-controls="nav-menu"/.test(html), "Mobile menu state/control semantics are missing.");
 check(/id="copy-again"[^>]*hidden/.test(html), "Copy-again button is missing.");
