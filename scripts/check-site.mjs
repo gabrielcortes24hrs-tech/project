@@ -23,6 +23,12 @@ check(/CONCEITOS ILUSTRATIVOS[^<]*/i.test(html), "Portfolio concept disclosure i
 check((html.match(/class="project-card"/g) ?? []).length === 3, "Expected three concept cards.");
 check(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i.test(html), "Structured SEO data is missing.");
 
+check(/if\(canvas&&ctx\)\{/.test(html), "Decorative canvas must be optional and must not abort the page script.");
+check(/IntersectionObserver/.test(html) && /reveal-visible/.test(html), "Scroll-reveal behavior is missing.");
+check(/\.reveal-item\.reveal-pending/.test(html), "Scroll-reveal styling is missing.");
+check(/\.track\{animation:none!important/.test(html), "Ticker must remain static for reduced-motion users.");
+
+
 const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
 const ids = new Map();
 for (const tag of markup.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)) {
