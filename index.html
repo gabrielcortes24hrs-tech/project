@@ -63,8 +63,8 @@
   const copyAgain=document.getElementById('copy-again');
   copyAgain.addEventListener('click',async()=>{
     const box=document.getElementById('request-copy'),output=document.getElementById('form-result');if(!box?.value)return;
-    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(box.value);output.textContent='Mensagem copiada novamente. Ainda falta enviá-la pelo canal de contato.'}else{box.focus();box.select();const copied=document.execCommand('copy');output.textContent=copied?'Solicitação copiada novamente.':'Texto selecionado para copiar manualmente.'}}
-    catch(err){box.focus();box.select();output.textContent='Texto selecionado para copiar manualmente.'}
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(box.value);output.textContent='Mensagem copiada novamente. Ainda falta enviá-la pelo canal de contato.'}else{box.focus();box.select();const copied=document.execCommand('copy');output.textContent=copied?'Mensagem copiada novamente. Ainda falta enviá-la pelo canal de contato.':'Mensagem preparada, mas não enviada. O texto está selecionado para copiar manualmente.'}}
+    catch(err){box.focus();box.select();output.textContent='Mensagem não enviada. O texto está selecionado para copiar manualmente.'}
   });
   document.getElementById('form').addEventListener('submit',async e=>{
     e.preventDefault();const data=new FormData(e.target),msg='Olá! Meu nome é '+data.get('nome')+'. WhatsApp: '+data.get('telefone')+'. Serviço: '+data.get('servico')+'. Detalhes: '+(data.get('mensagem')||'Não informado')+'. Gostaria de solicitar orçamento Lumenzzatto.',output=document.getElementById('form-result');
