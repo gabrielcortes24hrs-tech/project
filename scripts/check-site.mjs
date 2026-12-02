@@ -25,6 +25,14 @@ check(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i.test(html),
 
 check(/if\(canvas&&ctx\)\{/.test(html), "Decorative canvas must be optional and must not abort the page script.");
 check(/IntersectionObserver/.test(html) && /reveal-visible/.test(html), "Scroll-reveal behavior is missing.");
+
+check(/"@type":"City","name":"Macieira"/.test(html), "Local service area should identify Macieira, SC.");
+check(/REGIÃO DE MACIEIRA\/SC/i.test(html), "Visible local service area is missing.");
+check(/id="como-funciona"/.test(html) && /steps-grid/.test(html), "Three-step customer journey section is missing.");
+check(/não envia nem armazena dados/i.test(html), "Contact flow must disclose that it does not send or store submissions.");
+check(/não foi enviada à Lumenzzatto/i.test(html), "Contact confirmation must state that the request was not sent.");
+check(!/(?:SISTEMA ONLINE|OPERAÇÃO\s*•\s*ATIVA)/i.test(html), "Decorative status labels must not imply live operational telemetry.");
+
 check(/\.reveal-item\.reveal-pending/.test(html), "Scroll-reveal styling is missing.");
 check(/\.track\{animation:none!important/.test(html), "Ticker must remain static for reduced-motion users.");
 
