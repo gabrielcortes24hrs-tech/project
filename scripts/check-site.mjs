@@ -15,6 +15,9 @@ check(/visibilitychange/.test(html) && /document\.hidden/.test(html), "Decorativ
 check(/menu\.focus\(\)/.test(html), "Escape should return keyboard focus to the mobile menu trigger.");
 check(/<nav\s+id="nav-menu"[^>]*aria-label="Navegação principal"/i.test(html), "Main navigation needs an accessible name.");
 check(/aria-expanded="false"/.test(html) && /aria-controls="nav-menu"/.test(html), "Mobile menu state/control semantics are missing.");
+check(/aria-label="Abrir menu"/.test(html) && /Fechar menu/.test(html), "Mobile menu accessible label must reflect its state.");
+check(/e.key===\x27Escape\x27/.test(html), "Mobile menu must support Escape to close.");
+check(/id="form-result"[^>]*role="status"[^>]*aria-live="polite"/.test(html), "Contact feedback must be announced to assistive technology.");
 check(/id="copy-again"[^>]*hidden/.test(html), "Copy-again button is missing.");
 check(/navigator\.clipboard/.test(html) && /execCommand\('copy'\)/.test(html), "Clipboard fallback is missing.");
 check(/maxlength="1200"/i.test(html), "Contact message length limit is missing.");
@@ -27,7 +30,7 @@ check(/if\(canvas&&ctx\)\{/.test(html), "Decorative canvas must be optional and 
 check(/IntersectionObserver/.test(html) && /reveal-visible/.test(html), "Scroll-reveal behavior is missing.");
 
 check(/"@type":"City","name":"Macieira"/.test(html), "Local service area should identify Macieira, SC.");
-check(/REGIÃO DE MACIEIRA\/SC/i.test(html), "Visible local service area is missing.");
+check(/MACIEIRA\s*•\s*SC/i.test(html), "Visible local service area is missing.");
 check(/id="como-funciona"/.test(html) && /steps-grid/.test(html), "Three-step customer journey section is missing.");
 check(/não envia nem armazena dados/i.test(html), "Contact flow must disclose that it does not send or store submissions.");
 check(/não foi enviada à Lumenzzatto/i.test(html), "Contact confirmation must state that the request was not sent.");
