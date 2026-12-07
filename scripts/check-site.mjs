@@ -40,6 +40,11 @@ check(/\.reveal-item\.reveal-pending/.test(html), "Scroll-reveal styling is miss
 check(/\.track\{animation:none!important/.test(html), "Ticker must remain static for reduced-motion users.");
 
 
+
+check(/class="rail l" aria-hidden="true"/.test(html) && /class="rail r" aria-hidden="true"/.test(html), "Decorative edge rails must be hidden from assistive technology.");
+check(/class="noise" aria-hidden="true"/.test(html) && /class="scan" aria-hidden="true"/.test(html), "Decorative noise and scan layers must be hidden from assistive technology.");
+check(/<form id="form">/.test(html) && /name="nome"[^>]*required/.test(html) && /name="telefone"[^>]*required/.test(html), "Required contact fields must remain available.");
+
 const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
 const ids = new Map();
 for (const tag of markup.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)) {
