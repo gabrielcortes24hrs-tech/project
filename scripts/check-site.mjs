@@ -21,6 +21,7 @@ check(/id="form-result"[^>]*role="status"[^>]*aria-live="polite"/.test(html), "C
 check(/id="copy-again"[^>]*hidden/.test(html), "Copy-again button is missing.");
 check(/navigator\.clipboard/.test(html) && /execCommand\('copy'\)/.test(html), "Clipboard fallback is missing.");
 check(/maxlength="1200"/i.test(html), "Contact message length limit is missing.");
+check(/name="telefone"[^>]*minlength="10"[^>]*maxlength="20"[^>]*pattern="\[0-9\(\)\+ -\]\{10,20\}"/i.test(html), "Contact phone field must constrain length and accepted characters.");
 check(/não envia nem armazena dados/i.test(html), "Contact form privacy disclosure is missing.");
 check(/CONCEITOS ILUSTRATIVOS[^<]*/i.test(html), "Portfolio concept disclosure is missing.");
 check((html.match(/class="project-card"/g) ?? []).length === 3, "Expected three concept cards.");
