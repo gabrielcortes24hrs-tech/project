@@ -4,7 +4,7 @@
 
   const validatePhone = () => {
     const value = phone.value.trim();
-    const digits = value.replace(/\\D/g, "");
+    const digits = value.replace(/\D/g, "");
     const valid = value === "" || (digits.length >= 10 && digits.length <= 13);
     phone.setCustomValidity(valid ? "" : "Informe um telefone com DDD e de 10 a 13 números.");
   };
