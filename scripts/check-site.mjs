@@ -6,6 +6,7 @@ const check = (condition, message) => { if (!condition) errors.push(message); };
 
 check(/<html\s+lang="pt-BR"/i.test(html), "HTML language must be pt-BR.");
 check(/<meta\s+name="description"/i.test(html), "SEO description is missing.");
+check(/fonts\.googleapis\.com\/css2\?[^"]*display=swap/i.test(html), "Google Fonts must use display=swap to keep fallback text visible while web fonts load.");
 check(/<main\s+id="main-content"/i.test(html), "Main landmark is missing.");
 check(/<a\s+class="skip"\s+href="#main-content"/i.test(html), "Skip link is missing.");
 check(/<canvas\s+id="rain"[^>]*aria-hidden="true"/i.test(html), "Decorative canvas must be hidden from assistive technology.");
