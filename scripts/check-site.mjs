@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const errors = [];
@@ -27,6 +28,39 @@ check(/assets\/js\/phone-validation\.js/.test(html), "Contact phone digit valida
 const phoneValidation = await readFile(new URL("../assets/js/phone-validation.js", import.meta.url), "utf8");
 check(/digits\.length >= 10 && digits\.length <= 13/.test(phoneValidation), "Contact phone must contain 10 to 13 digits.");
 check(/setCustomValidity/.test(phoneValidation), "Phone validation must use native accessible validity feedback.");
+
+// Exercise the browser validation handler with a minimal DOM mock so digit-count
+// behavior is tested, not merely inferred from source-code patterns.
+const phoneCases = [
+  ["(49) 99999-9999", ""],
+  ["49999999999", ""],
+  ["+55 (49) 99999-9999", ""],
+  ["123456789", "Informe um telefone com DDD e de 10 a 13 números."],
+  ["12345678901234", "Informe um telefone com DDD e de 10 a 13 números."],
+  ["++++++++++", "Informe um telefone com DDD e de 10 a 13 números."],
+  ["", ""],
+];
+let phoneInputHandler;
+let phoneBlurHandler;
+const mockPhone = {
+  value: "",
+  customValidity: "",
+  addEventListener(event, handler) {
+    if (event === "input") phoneInputHandler = handler;
+    if (event === "blur") phoneBlurHandler = handler;
+  },
+  setCustomValidity(message) { this.customValidity = message; },
+};
+runInNewContext(phoneValidation, {
+  document: { querySelector: () => mockPhone },
+});
+check(typeof phoneInputHandler === "function" && typeof phoneBlurHandler === "function", "Phone validation must register input and blur handlers.");
+for (const [value, expectedMessage] of phoneCases) {
+  mockPhone.value = value;
+  phoneInputHandler?.();
+  check(mockPhone.customValidity === expectedMessage, `Unexpected phone validation result for "${value}".`);
+}
+
 check(/não envia nem armazena dados/i.test(html), "Contact form privacy disclosure is missing.");
 check(/CONCEITOS ILUSTRATIVOS[^<]*/i.test(html), "Portfolio concept disclosure is missing.");
 check((html.match(/class="project-card"/g) ?? []).length === 3, "Expected three concept cards.");
@@ -44,8 +78,6 @@ check(!/(?:SISTEMA ONLINE|OPERAÇÃO\s*•\s*ATIVA)/i.test(html), "Decorative st
 
 check(/\.reveal-item\.reveal-pending/.test(html), "Scroll-reveal styling is missing.");
 check(/\.track\{animation:none!important/.test(html), "Ticker must remain static for reduced-motion users.");
-
-
 
 check(/class="rail l" aria-hidden="true"/.test(html) && /class="rail r" aria-hidden="true"/.test(html), "Decorative edge rails must be hidden from assistive technology.");
 check(/class="noise" aria-hidden="true"/.test(html) && /class="scan" aria-hidden="true"/.test(html), "Decorative noise and scan layers must be hidden from assistive technology.");
@@ -75,5 +107,5 @@ if (errors.length) {
   console.error("Site quality check failed:\n- " + errors.join("\n- "));
   process.exitCode = 1;
 } else {
-  console.log("Site quality checks passed.");
+  console.log("Site quality checks passed, including phone-validation behavior.");
 }
