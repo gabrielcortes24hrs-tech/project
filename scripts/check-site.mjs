@@ -83,6 +83,7 @@ check(/class="rail l" aria-hidden="true"/.test(html) && /class="rail r" aria-hid
 check(/class="noise" aria-hidden="true"/.test(html) && /class="scan" aria-hidden="true"/.test(html), "Decorative noise and scan layers must be hidden from assistive technology.");
 check(/<form id="form">/.test(html) && /name="nome"[^>]*required/.test(html) && /name="telefone"[^>]*required/.test(html), "Required contact fields must remain available.");
 
+check(html.includes("body:not(.menu-enhanced) .nav nav{display:flex;position:static"), "Mobile navigation must remain vertically readable when JavaScript is unavailable.");
 check(html.includes("body.menu-enhanced .nav nav{display:none"), "Mobile navigation must only collapse after JavaScript enhancement is enabled.");
 check(html.includes("body.menu-enhanced .nav nav.open{display:flex"), "Enhanced mobile navigation must expose its open state.");
 check(html.includes("if(menu&&nav)document.body.classList.add('menu-enhanced')"), "Mobile navigation enhancement must be enabled only when both menu controls exist.");
