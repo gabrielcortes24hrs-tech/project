@@ -86,7 +86,7 @@ check(/<form id="form">/.test(html) && /name="nome"[^>]*required/.test(html) && 
 check(html.includes("body:not(.menu-enhanced) .nav nav{display:flex;position:static"), "Mobile navigation must remain vertically readable when JavaScript is unavailable.");
 check(html.includes("body.menu-enhanced .nav nav{display:none"), "Mobile navigation must only collapse after JavaScript enhancement is enabled.");
 check(html.includes("body.menu-enhanced .nav nav.open{display:flex"), "Enhanced mobile navigation must expose its open state.");
-check(html.includes("if(menu&&nav)document.body.classList.add('menu-enhanced')"), "Mobile navigation enhancement must be enabled only when both menu controls exist.");
+check(/if\(menu&&nav\)\{\s*document\.body\.classList\.add\(['"]menu-enhanced['"]\)/.test(html), "Mobile navigation enhancement must be enabled only when both menu controls exist.");
 check(/if\(menu&&nav\)\{[\s\S]*?menu\.addEventListener\(/.test(html), "Mobile menu event handlers must be guarded when controls are unavailable.");
 
 const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
