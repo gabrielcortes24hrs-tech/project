@@ -89,6 +89,12 @@ check(html.includes("body.menu-enhanced .nav nav.open{display:flex"), "Enhanced 
 check(/if\(menu&&nav\)\{\s*document\.body\.classList\.add\(['"]menu-enhanced['"]\)/.test(html), "Mobile navigation enhancement must be enabled only when both menu controls exist.");
 check(/if\(menu&&nav\)\{[\s\S]*?menu\.addEventListener\(/.test(html), "Mobile menu event handlers must be guarded when controls are unavailable.");
 
+
+check(/\.herofoot\{[^}]*color:#879391/.test(html), "Hero footer service and decorative disclosure text must meet the improved contrast color.");
+check(/\.coords\{[^}]*color:#879391/.test(html), "Project concept disclaimer must use the readable muted text color.");
+check(/footer\{[^}]*color:#879391/.test(html), "Footer text must use the readable muted text color.");
+check(/class="codetag" aria-hidden="true"/.test(html), "Decorative binary code stream must be hidden from assistive technology.");
+
 const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
 const ids = new Map();
 for (const tag of markup.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)) {
