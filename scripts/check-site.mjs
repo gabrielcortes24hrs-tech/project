@@ -94,6 +94,8 @@ check(/\.herofoot\{[^}]*color:#879391/.test(html), "Hero footer service and deco
 check(/\.coords\{[^}]*color:#879391/.test(html), "Project concept disclaimer must use the readable muted text color.");
 check(/footer\{[^}]*color:#879391/.test(html), "Footer text must use the readable muted text color.");
 check(/class="codetag" aria-hidden="true"/.test(html), "Decorative binary code stream must be hidden from assistive technology.");
+check(/<div class="visual" aria-hidden="true">/.test(html), "Decorative hero illustration must be hidden from assistive technology.");
+check(/<div class="ticker" aria-hidden="true">/.test(html), "Repeated decorative ticker must be hidden from assistive technology.");
 
 const markup = html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
 const ids = new Map();
