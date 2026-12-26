@@ -23,6 +23,13 @@ check(/id="form-result"[^>]*role="status"[^>]*aria-live="polite"/.test(html), "C
 check(/id="copy-again"[^>]*hidden/.test(html), "Copy-again button is missing.");
 check(/navigator\.clipboard/.test(html) && /execCommand\('copy'\)/.test(html), "Clipboard fallback is missing.");
 check(/maxlength="1200"/i.test(html), "Contact message length limit is missing.");
+
+check(/id="form-no-js" class="contact-no-js"/.test(html), "A clear no-JavaScript contact fallback must be present.");
+check(/<button class="btn submit" type="submit" disabled>/.test(html), "Contact submission must stay disabled until the safe client-side handler is ready.");
+check(/contactForm\.addEventListener\('submit',async e=>/.test(html), "Contact submission handler must be attached to the existing form.");
+check(/submitButton\.disabled=false/.test(html), "Contact submission may only be enabled after its handler is registered.");
+check(/form-no-js.*setAttribute\('hidden'/.test(html), "The no-JavaScript fallback notice must be hidden only after enhancement.");
+
 check(/name="telefone"[^>]*minlength="10"[^>]*maxlength="20"[^>]*pattern="\[0-9\(\)\+ -\]\{10,20\}"/i.test(html), "Contact phone field must constrain length and accepted characters.");
 check(/assets\/js\/phone-validation\.js/.test(html), "Contact phone digit validation script is missing.");
 const phoneValidation = await readFile(new URL("../assets/js/phone-validation.js", import.meta.url), "utf8");
