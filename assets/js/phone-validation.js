@@ -7,6 +7,7 @@
     const digits = value.replace(/\D/g, "");
     const valid = value === "" || (digits.length >= 10 && digits.length <= 13);
     phone.setCustomValidity(valid ? "" : "Informe um telefone com DDD e de 10 a 13 números.");
+    phone.setAttribute("aria-invalid", String(value !== "" && !valid));
   };
 
   phone.addEventListener("input", validatePhone);
