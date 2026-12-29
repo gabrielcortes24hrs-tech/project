@@ -35,6 +35,7 @@ check(/assets\/js\/phone-validation\.js/.test(html), "Contact phone digit valida
 const phoneValidation = await readFile(new URL("../assets/js/phone-validation.js", import.meta.url), "utf8");
 check(/digits\.length >= 10 && digits\.length <= 13/.test(phoneValidation), "Contact phone must contain 10 to 13 digits.");
 check(/setCustomValidity/.test(phoneValidation), "Phone validation must use native accessible validity feedback.");
+check(/setAttribute\(["\']aria-invalid["\']/.test(phoneValidation), "Phone format errors must be exposed through aria-invalid.");
 
 // Exercise the browser validation handler with a minimal DOM mock so digit-count
 // behavior is tested, not merely inferred from source-code patterns.
@@ -52,6 +53,8 @@ let phoneBlurHandler;
 const mockPhone = {
   value: "",
   customValidity: "",
+  ariaInvalid: "false",
+  setAttribute(name, value) { if (name === "aria-invalid") this.ariaInvalid = value; },
   addEventListener(event, handler) {
     if (event === "input") phoneInputHandler = handler;
     if (event === "blur") phoneBlurHandler = handler;
@@ -66,6 +69,7 @@ for (const [value, expectedMessage] of phoneCases) {
   mockPhone.value = value;
   phoneInputHandler?.();
   check(mockPhone.customValidity === expectedMessage, `Unexpected phone validation result for "${value}".`);
+  check(mockPhone.ariaInvalid === String(value.trim() !== "" && expectedMessage !== ""), `Unexpected aria-invalid state for "${value}".`);
 }
 
 check(/não envia nem armazena dados/i.test(html), "Contact form privacy disclosure is missing.");
