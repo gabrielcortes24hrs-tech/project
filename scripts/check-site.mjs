@@ -128,6 +128,9 @@ if (jsonld) {
   catch { errors.push("Structured JSON-LD must parse as JSON."); }
 }
 
+const robots = await readFile(new URL("../robots.txt", import.meta.url), "utf8");
+check(/^User-agent: \\*\\s*\\nAllow: \\/\\s*$/m.test(robots.trim()), "robots.txt must allow public search crawlers to access the site.");
+
 if (errors.length) {
   console.error("Site quality check failed:\n- " + errors.join("\n- "));
   process.exitCode = 1;
