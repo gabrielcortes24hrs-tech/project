@@ -129,7 +129,7 @@ if (jsonld) {
 }
 
 const robots = await readFile(new URL("../robots.txt", import.meta.url), "utf8");
-check(robots.trim() === "User-agent: *\\nAllow: /", "robots.txt must allow public search crawlers to access the site.");
+check(robots.trim().split(/\\r?\\n/).join("|") === "User-agent: *|Allow: /", "robots.txt must allow public search crawlers to access the site.");
 
 if (errors.length) {
   console.error("Site quality check failed:\n- " + errors.join("\n- "));
