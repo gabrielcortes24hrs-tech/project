@@ -32,6 +32,9 @@ check(/form-no-js.*setAttribute\('hidden'/.test(html), "The no-JavaScript fallba
 
 check(/name="telefone"[^>]*minlength="10"[^>]*maxlength="20"[^>]*pattern="\[0-9\(\)\+ -\]\{10,20\}"/i.test(html), "Contact phone field must constrain length and accepted characters.");
 check(/assets\/js\/phone-validation\.js/.test(html), "Contact phone digit validation script is missing.");
+check(/name="telefone"[^>]*aria-describedby="telefone-ajuda"/i.test(html), "Contact phone field must reference its visible format guidance.");
+check(/<small id="telefone-ajuda">[^<]*DDD[^<]*10 a 13 números/i.test(html), "Contact phone guidance must explain DDD and accepted digit count.");
+
 const phoneValidation = await readFile(new URL("../assets/js/phone-validation.js", import.meta.url), "utf8");
 check(/digits\.length >= 10 && digits\.length <= 13/.test(phoneValidation), "Contact phone must contain 10 to 13 digits.");
 check(/setCustomValidity/.test(phoneValidation), "Phone validation must use native accessible validity feedback.");
